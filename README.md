@@ -140,9 +140,4 @@ python app.py
 - The UI highlights low-stock items and provides a reports page suitable for viva demonstration.
 - Code contains inline comments (see `database.py` and `app.py`) to explain the logic for easy explanation.
 
-If you'd like, I can:
-- Add export (CSV) buttons for reports,
-- Add pagination or sorting on the product table,
-- Improve the mobile responsiveness further.
 
----
