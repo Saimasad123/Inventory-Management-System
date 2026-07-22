@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <button id="sidebarToggle" class="button-secondary" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+        <div class="brand">My Orders</div>
+        <nav>
+            <a href="/customer/shop">Products</a>
+            <a href="/customer/orders" class="active">My Orders</a>
+            <a href="/customer/logout" class="button-secondary">Logout</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="/customer/shop"><i class="fa fa-box-open"></i> Products</a></li>
+            <li><a href="/customer/orders" class="active"><i class="fa fa-receipt"></i> My Orders</a></li>
+            <li><a href="/customer/logout"><i class="fa fa-lock"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="page-container">
+        <section class="hero-card">
+            <h1>Order History</h1>
+            <p>View previous orders and their current status.</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-box">
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <section class="table-card">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>{{ order[0] }}</td>
+                            <td>{{ order[6] }}</td>
+                            <td>{{ order[4] }}</td>
+                            <td>${{ '%.2f' | format(order[3]) }}</td>
+                            <td>
+                                {% if order[7] == 'Paid' %}
+                                    <span class="status-badge status-approved">Paid</span>
+                                {% else %}
+                                    <span class="status-badge status-unpaid">{{ order[7] or 'Unpaid' }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if order[2] == 'Approved' %}
+                                    <span class="status-badge status-approved">Approved</span>
+                                {% elif order[2] == 'Pending Approval' %}
+                                    <span class="status-badge status-pending">Pending Approval</span>
+                                {% elif order[2] == 'Pending Supplier' %}
+                                    <span class="status-badge status-pending">Pending Supplier</span>
+                                {% elif order[2] == 'Rejected' %}
+                                    <span class="status-badge status-rejected">Rejected</span>
+                                {% else %}
+                                    <span class="status-badge">{{ order[2] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ order[1] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7">No orders placed yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <button id="sidebarToggle" class="button-secondary" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+        <div class="brand">Transactions</div>
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/admin/orders">Orders</a>
+            <a href="/supplier/panel">Supplier Panel</a>
+            <a href="/admin/supplier_requests">Supplier Requests</a>
+            <a href="/admin/transactions" class="active">Transactions</a>
+            <a href="/logout" class="button-secondary">Logout</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="/dashboard"><i class="fa fa-home"></i> Dashboard</a></li>
+            <li><a href="/products"><i class="fa fa-boxes"></i> Products</a></li>
+            <li><a href="/admin/orders"><i class="fa fa-list-check"></i> Orders</a></li>
+            <li><a href="/supplier/panel"><i class="fa fa-warehouse"></i> Supplier Panel</a></li>
+            <li><a href="/admin/supplier_requests"><i class="fa fa-truck"></i> Supplier Requests</a></li>
+            <li><a href="/admin/transactions" class="active"><i class="fa fa-credit-card"></i> Transactions</a></li>
+            <li><a href="/logout"><i class="fa fa-lock"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="page-container">
+        <section class="hero-card">
+            <h1>Transaction Records</h1>
+            <p>Review all customer payment records and transaction history.</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-box">
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <section class="table-card">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Payment Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                        <tr>
+                            <td>{{ tx[0] }}</td>
+                            <td>{{ tx[1] }}</td>
+                            <td>{{ tx[3] }}</td>
+                            <td>${{ '%.2f' | format(tx[4]) }}</td>
+                            <td>
+                                {% if tx[5] == 'Paid' %}
+                                    <span class="status-badge status-approved">Paid</span>
+                                {% else %}
+                                    <span class="status-badge status-unpaid">{{ tx[5] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ tx[6] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6">No transactions found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="/static/script.js"></script>
+</body>
+</html>

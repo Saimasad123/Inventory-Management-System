@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Orders</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <button id="sidebarToggle" class="button-secondary" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+        <div class="brand">Admin Orders</div>
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/admin/orders" class="active">Orders</a>
+            <a href="/supplier/panel">Supplier Panel</a>
+            <a href="/admin/supplier_requests">Supplier Requests</a>
+            <a href="/admin/transactions">Transactions</a>
+            <a href="/logout" class="button-secondary">Logout</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="/dashboard"><i class="fa fa-home"></i> Dashboard</a></li>
+            <li><a href="/products"><i class="fa fa-boxes"></i> Products</a></li>
+            <li><a href="/admin/orders" class="active"><i class="fa fa-list-check"></i> Orders</a></li>
+            <li><a href="/supplier/panel"><i class="fa fa-warehouse"></i> Supplier Panel</a></li>
+            <li><a href="/admin/supplier_requests"><i class="fa fa-truck-field"></i> Supplier Requests</a></li>
+            <li><a href="/admin/transactions"><i class="fa fa-credit-card"></i> Transactions</a></li>
+            <li><a href="/logout"><i class="fa fa-lock"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="page-container">
+        <section class="hero-card">
+            <h1>Orders Management</h1>
+            <p>Review customer orders and approve or reject them.</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-box">
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <section class="table-card">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>{{ order[0] }}</td>
+                            <td>{{ order[4] }} ({{ order[5] }})</td>
+                            <td>{{ order[6] }}</td>
+                            <td>{{ order[7] }}</td>
+                            <td>${{ '%.2f' | format(order[3]) }}</td>
+                            <td>
+                                {% if order[2] == 'Approved' %}
+                                    <span class="status-badge status-approved">Approved</span>
+                                {% elif order[2] == 'Pending Approval' %}
+                                    <span class="status-badge status-pending">Pending Approval</span>
+                                {% elif order[2] == 'Pending Supplier' %}
+                                    <span class="status-badge status-pending">Pending Supplier</span>
+                                {% elif order[2] == 'Rejected' %}
+                                    <span class="status-badge status-rejected">Rejected</span>
+                                {% else %}
+                                    <span class="status-badge">{{ order[2] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ order[1] }}</td>
+                            <td class="actions">
+                                {% if order[2] == 'Pending Supplier' or order[2] == 'Pending Approval' %}
+                                    <a href="/admin/orders/approve/{{ order[0] }}" class="button-secondary small">Approve</a>
+                                    <a href="/admin/orders/reject/{{ order[0] }}" class="button-danger small">Reject</a>
+                                {% else %}
+                                    <span class="status-badge {% if order[2] == 'Approved' %}status-approved{% else %}status-rejected{% endif %}">No Action</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8">No customer orders found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="/static/script.js"></script>
+</body>
+</html>

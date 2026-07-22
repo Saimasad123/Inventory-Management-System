@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <button id="sidebarToggle" class="button-secondary" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+        <div class="brand">Inventory System</div>
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products" class="active">Products</a>
+            <a href="/admin/orders">Orders</a>
+            <a href="/admin/supplier_requests">Supplier Requests</a>
+            <a href="/admin/transactions">Transactions</a>
+            <a href="/reports">Reports</a>
+            <a href="/logout" class="button-secondary">Logout</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="/dashboard"><i class="fa fa-home"></i> Dashboard</a></li>
+            <li><a href="/products" class="active"><i class="fa fa-boxes"></i> Products</a></li>
+            <li><a href="/reports"><i class="fa fa-file-lines"></i> Reports</a></li>
+            <li><a href="/logout"><i class="fa fa-lock"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="page-container">
+        <section class="section-header">
+            <div>
+                <h1>Product Management</h1>
+                <p>Manage product inventory with add, edit, delete, search, and exports.</p>
+            </div>
+            <form class="search-form" action="/products" method="get">
+                <input type="text" name="search" value="{{ search_text }}" placeholder="Search products, category or supplier...">
+                <select name="stock_status">
+                    <option value="">All Stock</option>
+                    <option value="in" {% if selected_stock == 'in' %}selected{% endif %}>In Stock</option>
+                    <option value="low" {% if selected_stock == 'low' %}selected{% endif %}>Low Stock</option>
+                    <option value="out" {% if selected_stock == 'out' %}selected{% endif %}>Out of Stock</option>
+                </select>
+                <button type="submit" class="button-secondary"><i class="fa fa-magnifying-glass"></i> Search</button>
+                <a href="/products/export/products.xlsx?search={{ search_text }}&stock_status={{ selected_stock or '' }}&sort_by={{ sort_by }}&sort_order={{ sort_order }}" id="exportProductsXlsx" class="button-secondary" title="Export to Excel"><i class="fa fa-file-excel"></i> Export Excel</a>
+            </form>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-box">
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <section class="grid-layout">
+            <div class="form-card">
+                <h2>Add New Product</h2>
+                <form action="/add_product" method="post">
+                    <label for="product_id">Product ID</label>
+                    <input type="text" id="product_id" name="product_id" placeholder="1001" required>
+
+                    <label for="product_name">Product Name</label>
+                    <input type="text" id="product_name" name="product_name" placeholder="Example name" required>
+
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" min="0" placeholder="10" required>
+
+                    <label for="price">Price</label>
+                    <input type="number" step="0.01" id="price" name="price" min="0" placeholder="25.00" required>
+
+                    <label for="category">Category</label>
+                    <input type="text" id="category" name="category" placeholder="Enter Category">
+
+                    <label for="supplier">Supplier</label>
+                    <input type="text" id="supplier" name="supplier" placeholder="Enter Supplier">
+
+                    <button type="submit" class="button-primary"><i class="fa fa-plus"></i> Add Product</button>
+                </form>
+            </div>
+
+            <div class="table-card">
+                <h2>Product List</h2>
+                <div class="table-scroll">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th><a href="#" onclick="sortTable('id')">ID {% if sort_by=='id' %}{% if sort_order=='asc' %}<i class="fa fa-caret-up"></i>{% else %}<i class="fa fa-caret-down"></i>{% endif %}{% endif %}</a></th>
+                                <th><a href="#" onclick="sortTable('name')">Name {% if sort_by=='name' %}{% if sort_order=='asc' %}<i class="fa fa-caret-up"></i>{% else %}<i class="fa fa-caret-down"></i>{% endif %}{% endif %}</a></th>
+                                <th><a href="#" onclick="sortTable('qty')">Qty {% if sort_by=='qty' %}{% if sort_order=='asc' %}<i class="fa fa-caret-up"></i>{% else %}<i class="fa fa-caret-down"></i>{% endif %}{% endif %}</a></th>
+                                <th><a href="#" onclick="sortTable('price')">Price {% if sort_by=='price' %}{% if sort_order=='asc' %}<i class="fa fa-caret-up"></i>{% else %}<i class="fa fa-caret-down"></i>{% endif %}{% endif %}</a></th>
+                                <th><a href="#" onclick="sortTable('category')">Category {% if sort_by=='category' %}{% if sort_order=='asc' %}<i class="fa fa-caret-up"></i>{% else %}<i class="fa fa-caret-down"></i>{% endif %}{% endif %}</a></th>
+                                <th>Supplier</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                            {% set low_stock = product[2] <= 10 %}
+                            <tr class="{% if low_stock %}low-stock{% endif %}">
+                                <td><a href="/product/{{ product[0] }}">{{ product[0] }}</a></td>
+                                <td>{{ product[1] }}</td>
+                                <td>{{ product[2] }}</td>
+                                <td>${{ '%.2f' | format(product[3]) }}</td>
+                                <td>{{ product[4] or 'Unassigned' }}</td>
+                                <td>{{ product[5] or 'Unassigned' }}</td>
+                                <td class="actions">
+                                    <button class="button-secondary small" data-id="{{ product[0] }}" data-name="{{ product[1] }}" data-qty="{{ product[2] }}" data-price="{{ product[3] }}" data-category="{{ product[4] or '' }}" data-supplier="{{ product[5] or '' }}" onclick="loadProductFromButton(this)"><i class="fa fa-edit"></i> Edit</button>
+                                    <a href="/delete_product/{{ product[0] }}" class="button-danger small" onclick="return confirm('Delete product {{ product[0] }}?')"><i class="fa fa-trash"></i> Delete</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7">No products found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    {% if page > 1 %}
+                    <a href="?page={{ page-1 }}&per_page={{ per_page }}&search={{ search_text }}&stock_status={{ selected_stock or '' }}&sort_by={{ sort_by }}&sort_order={{ sort_order }}" class="button-secondary"><i class="fa fa-arrow-left"></i> Previous</a>
+                    {% endif %}
+                    <span>Page {{ page }} / {{ total_pages }}</span>
+                    {% if page < total_pages %}
+                    <a href="?page={{ page+1 }}&per_page={{ per_page }}&search={{ search_text }}&stock_status={{ selected_stock or '' }}&sort_by={{ sort_by }}&sort_order={{ sort_order }}" class="button-secondary">Next <i class="fa fa-arrow-right"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <section class="form-card edit-form-card">
+            <h2>Edit Product</h2>
+            <form action="/update_product" method="post">
+                <label for="edit_product_id">Product ID</label>
+                <input type="text" id="edit_product_id" name="edit_product_id" readonly required>
+
+                <label for="edit_product_name">Product Name</label>
+                <input type="text" id="edit_product_name" name="edit_product_name" required>
+
+                <label for="edit_quantity">Quantity</label>
+                <input type="number" id="edit_quantity" name="edit_quantity" min="0" required>
+
+                <label for="edit_price">Price</label>
+                <input type="number" step="0.01" id="edit_price" name="edit_price" min="0" required>
+
+                <label for="edit_category">Category</label>
+                <input type="text" id="edit_category" name="edit_category" placeholder="Enter Category">
+
+                <label for="edit_supplier">Supplier</label>
+                <input type="text" id="edit_supplier" name="edit_supplier" placeholder="Enter Supplier">
+
+                <button type="submit" class="button-primary"><i class="fa fa-save"></i> Update Product</button>
+            </form>
+        </section>
+
+    </main>
+
+    <div id="loadingOverlay" class="loading-overlay" style="display:none"><div class="spinner"></div></div>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

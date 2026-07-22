@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Requests</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <button id="sidebarToggle" class="button-secondary" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+        <div class="brand">Supplier Requests</div>
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/admin/orders">Orders</a>
+            <a href="/supplier/panel">Supplier Panel</a>
+            <a href="/admin/supplier_requests" class="active">Supplier Requests</a>
+            <a href="/admin/transactions">Transactions</a>
+            <a href="/logout" class="button-secondary">Logout</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="/dashboard"><i class="fa fa-home"></i> Dashboard</a></li>
+            <li><a href="/products"><i class="fa fa-boxes"></i> Products</a></li>
+            <li><a href="/admin/orders"><i class="fa fa-list-check"></i> Orders</a></li>
+            <li><a href="/supplier/panel"><i class="fa fa-warehouse"></i> Supplier Panel</a></li>
+            <li><a href="/admin/supplier_requests" class="active"><i class="fa fa-truck"></i> Supplier Requests</a></li>
+            <li><a href="/admin/transactions"><i class="fa fa-credit-card"></i> Transactions</a></li>
+            <li><a href="/logout"><i class="fa fa-lock"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="page-container">
+        <section class="hero-card">
+            <h1>Supplier Restock Requests</h1>
+            <p>Track pending requests and mark stock as received.</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-box">
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <section class="table-card">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Product</th>
+                            <th>Supplier</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Request Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in requests %}
+                        <tr>
+                            <td>{{ item[0] }}</td>
+                            <td>{{ item[2] }}</td>
+                            <td>{{ item[3] }}</td>
+                            <td>{{ item[4] }}</td>
+                            <td>
+                                {% if item[6] == 'Received' %}
+                                    <span class="status-badge status-received">Received</span>
+                                {% else %}
+                                    <span class="status-badge status-pending">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item[5] }}</td>
+                            <td class="actions">
+                                {% if item[6] != 'Received' %}
+                                <a href="/admin/supplier_requests/receive/{{ item[0] }}" class="button-primary small">Mark Received</a>
+                                {% else %}
+                                <span class="button-secondary small">Completed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7">No supplier requests found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="/static/script.js"></script>
+</body>
+</html>

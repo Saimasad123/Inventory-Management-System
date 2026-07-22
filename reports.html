@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <button id="sidebarToggle" class="button-secondary" onclick="toggleSidebar()">☰</button>
+        <div class="brand">Inventory System</div>
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/admin/orders">Orders</a>
+            <a href="/admin/supplier_requests">Supplier Requests</a>
+            <a href="/admin/transactions">Transactions</a>
+            <a href="/reports">Reports</a>
+            <a href="/logout" class="button-secondary">Logout</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="/dashboard">🏠 Dashboard</a></li>
+            <li><a href="/products">📦 Products</a></li>
+            <li><a href="/reports">📝 Reports</a></li>
+            <li><a href="/logout">🔒 Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="page-container">
+        <section class="hero-card">
+            <h1>Reports</h1>
+            <p>Exportable reports: Low Stock, Inventory Value.</p>
+        </section>
+
+        <section class="table-card">
+            <h2>Low Stock Report
+                <a href="/reports/export/low_stock.csv" class="button-secondary" style="margin-left:12px; font-size:0.9rem;">Export CSV</a>
+                <a href="/reports/export/low_stock.xlsx" class="button-secondary" style="margin-left:8px; font-size:0.9rem;"><i class="fa fa-file-excel"></i> Export Excel</a>
+            </h2>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Category</th>
+                            <th>Supplier</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in low_stock %}
+                        <tr>
+                            <td>{{ p[0] }}</td>
+                            <td>{{ p[1] }}</td>
+                            <td>{{ p[2] }}</td>
+                            <td>${{ '%.2f' | format(p[3]) }}</td>
+                            <td>{{ p[4] or '' }}</td>
+                            <td>{{ p[5] or '' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6">No low-stock products.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="table-card">
+            <h2>Inventory Value Report
+                <a href="/reports/export/inventory_value.csv" class="button-secondary" style="margin-left:12px; font-size:0.9rem;">Export CSV</a>
+                <a href="/reports/export/inventory_value.xlsx" class="button-secondary" style="margin-left:8px; font-size:0.9rem;"><i class="fa fa-file-excel"></i> Export Excel</a>
+            </h2>
+            <p class="small-note">Total inventory value: ${{ '%.2f' | format(inventory_report.total_inventory_value) }}</p>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Total Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in inventory_report.rows %}
+                        <tr>
+                            <td>{{ row[0] }}</td>
+                            <td>{{ row[1] }}</td>
+                            <td>{{ row[2] }}</td>
+                            <td>${{ '%.2f' | format(row[3]) }}</td>
+                            <td>${{ '%.2f' | format(row[4]) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5">No data.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Panel</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <button id="sidebarToggle" class="button-secondary" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+        <div class="brand">Customer Panel</div>
+        <nav>
+            <a href="/customer/panel" class="active">Customer Panel</a>
+            <a href="/customer/orders">My Orders</a>
+            <a href="/customer/logout" class="button-secondary">Logout</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="/customer/panel" class="active"><i class="fa fa-box-open"></i> Customer Panel</a></li>
+            <li><a href="/customer/orders"><i class="fa fa-receipt"></i> My Orders</a></li>
+            <li><a href="/customer/logout"><i class="fa fa-lock"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="page-container">
+        <section class="section-header">
+            <div>
+                <h1>Customer Panel</h1>
+                <p>Browse catalog and place an order with stock validation.</p>
+            </div>
+            <form class="search-form" action="/customer/panel" method="get">
+                <input type="text" name="search" value="{{ search_text }}" placeholder="Search products...">
+                <button type="submit" class="button-secondary"><i class="fa fa-magnifying-glass"></i> Search</button>
+            </form>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-box">
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <section class="table-card">
+            <h2>Product Catalog</h2>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Available</th>
+                            <th>Unit Price</th>
+                            <th>Category</th>
+                            <th>Supplier</th>
+                            <th>Quantity</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr class="{% if product[2] <= 10 %}low-stock{% endif %}">
+                            <td>{{ product[0] }}</td>
+                            <td>{{ product[1] }}</td>
+                            <td>{{ product[2] }}</td>
+                            <td>${{ '%.2f' | format(product[3]) }}</td>
+                            <td>{{ product[4] or 'N/A' }}</td>
+                            <td>{{ product[5] or 'N/A' }}</td>
+                            <td>
+                                <form action="/customer/place_order" method="post" class="order-form">
+                                    <input type="hidden" name="product_id" value="{{ product[0] }}">
+                                    <input type="number" name="quantity" min="1" value="1" required>
+                            </td>
+                            <td>
+                                    <button type="submit" class="button-primary small">
+                                        {% if product[2] == 0 %}Order Supplier Stock{% else %}Place Order{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8">No products found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="/static/script.js"></script>
+</body>
+</html>

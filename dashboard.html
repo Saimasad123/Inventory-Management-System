@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <button id="sidebarToggle" class="button-secondary" onclick="toggleSidebar()">☰</button>
+        <div class="brand">Inventory System</div>
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/admin/orders">Orders</a>
+            <a href="/supplier/panel">Supplier Panel</a>
+            <a href="/admin/supplier_requests">Supplier Requests</a>
+            <a href="/admin/transactions">Transactions</a>
+            <a href="/reports">Reports</a>
+            <a href="/logout" class="button-secondary">Logout</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="/dashboard">🏠 Dashboard</a></li>
+            <li><a href="/products">📦 Products</a></li>
+            <li><a href="/reports">📝 Reports</a></li>
+            <li><a href="/logout">🔒 Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="page-container">
+        <section class="hero-card">
+            <h1>Welcome, {{ username }}</h1>
+            <p>Use the inventory dashboard to monitor products, customers, orders, and revenue.</p>
+        </section>
+
+        <section class="action-row">
+            <a href="/products" class="button-primary">Manage Products</a>
+            <a href="/admin/orders" class="button-secondary">Review Orders</a>
+            <a href="/admin/supplier_requests" class="button-secondary">Supplier Requests</a>
+            <a href="/admin/transactions" class="button-secondary">Transactions</a>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h2>{{ total_products }}</h2>
+                <p>Total Products</p>
+            </div>
+            <div class="stat-card">
+                <h2>{{ total_customers }}</h2>
+                <p>Total Customers</p>
+            </div>
+            <div class="stat-card">
+                <h2>{{ total_orders }}</h2>
+                <p>Total Orders</p>
+            </div>
+            <div class="stat-card">
+                <h2>{{ pending_orders }}</h2>
+                <p>Pending Orders</p>
+            </div>
+            <div class="stat-card">
+                <h2>{{ pending_supplier_requests }}</h2>
+                <p>Pending Supplier Requests</p>
+            </div>
+            <div class="stat-card">
+                <h2>${{ '%.2f' | format(total_revenue) }}</h2>
+                <p>Total Revenue</p>
+            </div>
+            <div class="stat-card">
+                <h2>${{ '%.2f' | format(total_value) }}</h2>
+                <p>Inventory Value</p>
+            </div>
+        </section>
+
+        <section class="table-card">
+            <h2>Recently Added</h2>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Date Added</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in recent_products %}
+                        <tr>
+                            <td><a href="/product/{{ product[0] }}">{{ product[0] }}</a></td>
+                            <td>{{ product[1] }}</td>
+                            <td>{{ product[2] }}</td>
+                            <td>${{ '%.2f' | format(product[3]) }}</td>
+                            <td>{{ product[4] or 'Unassigned' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5">No recent products.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <a href="/products" class="button-primary">Go to Products</a>
+        </section>
+    </main>
+    <script src="/static/script.js"></script>
+</body>
+</html>

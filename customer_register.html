@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="card login-card">
+            <h1>Customer Registration</h1>
+            <p>Create a customer account to place orders.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alert-box">
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% endwith %}
+
+            <form method="post" action="/customer/register">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" placeholder="Jane Doe" required>
+
+                <label for="email">Email</label>
+                <input type="text" id="email" name="email" placeholder="jane@example.com">
+
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="customer1" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <button type="submit" class="button-primary">Register</button>
+            </form>
+            <p class="small-note">Already registered? <a href="/customer/login">Login here</a></p>
+            <p class="small-note">Admin? <a href="/">Login here</a></p>
+        </div>
+    </div>
+</body>
+</html>

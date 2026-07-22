@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <button id="sidebarToggle" class="button-secondary" onclick="toggleSidebar()">☰</button>
+        <div class="brand">Inventory System</div>
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/admin/orders">Orders</a>
+            <a href="/admin/supplier_requests">Supplier Requests</a>
+            <a href="/admin/transactions">Transactions</a>
+            <a href="/reports">Reports</a>
+            <a href="/logout" class="button-secondary">Logout</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="/dashboard">🏠 Dashboard</a></li>
+            <li><a href="/products">📦 Products</a></li>
+            <li><a href="/reports">📝 Reports</a></li>
+            <li><a href="/logout">🔒 Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="page-container">
+        <section class="card">
+            <h1>Product Details</h1>
+            <div class="form-card">
+                <label>ID</label>
+                <div class="text-muted">{{ product[0] }}</div>
+                <label>Name</label>
+                <div>{{ product[1] }}</div>
+                <label>Quantity</label>
+                <div>{{ product[2] }}</div>
+                <label>Unit Price</label>
+                <div>${{ '%.2f' | format(product[3]) }}</div>
+                <label>Category</label>
+                <div>{{ product[4] or '' }}</div>
+                <label>Supplier</label>
+                <div>{{ product[5] or '' }}</div>
+            </div>
+            <a href="/products" class="button-secondary">Back to Products</a>
+        </section>
+    </main>
+    <script src="/static/script.js"></script>
+</body>
+</html>

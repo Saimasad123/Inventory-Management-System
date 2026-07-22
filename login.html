@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory System - Login</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="card login-card">
+            <h1>Inventory Login</h1>
+            <p>Enter your username and password to continue.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alert-box">
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% endwith %}
+
+            <form method="post" action="/">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="admin" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="admin123" required>
+
+                <button type="submit" class="button-primary">Login</button>
+            </form>
+            <p class="small-note">Default admin: admin / admin123</p>
+            <p class="small-note">Customers: <a href="/customer/login">Login here</a> or <a href="/customer/register">Register</a></p>
+        </div>
+    </div>
+</body>
+</html>
